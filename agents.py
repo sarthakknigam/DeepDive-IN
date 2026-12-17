@@ -1,21 +1,39 @@
 from langchain.agents import create_agent
-from langchain_openai import ChatOpenAI
+from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from tools import web_search , scrape_url 
 from dotenv import load_dotenv
-
+import os
 load_dotenv()
 
 #model setup 
-llm = ChatOpenAI(model = "gpt-4o-mini",temperature=0)
+llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0,
+    api_key=os.getenv("GROQ_API_KEY")
+)
 
 
 #1st agent 
 def build_search_agent():
     return create_agent(
-        model = llm,
-        tools= [web_search]
+        model=llm,
+        tools=[web_search],
+        system_prompt="""
+        You are an expert web research agent.
+
+        Your task is to search the internet for the given research topic.
+
+        Rules:
+        1. Always call web_search with the required argument:
+           {"query": "your search query"}
+
+        2. Never pass cursor or id arguments.
+        3. Generate meaningful search queries.
+        4. Collect relevant titles, URLs and snippets.
+        5. Return the collected research results.
+        """
     )
 
 #2nd agent 
